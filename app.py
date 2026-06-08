@@ -43,26 +43,38 @@ def upload():
 
 def match_jobs(user_skills):
     matched_jobs = []
+    seen_jobs = set()
+
     cursor.execute("SELECT title, skills, link FROM jobs")
     jobs = cursor.fetchall()
 
     for job in jobs:
-      title = job[0]
-      skills_required = job[1].split(",")
-      link = job[2]
-      match_count = 0
+        title = job[0]
+        skills_required = job[1].split(",")
+        link = job[2]
 
-    for skill in skills_required:
+        if title in seen_jobs:
+            continue
+
+        seen_jobs.add(title)
+
+        match_count = 0
+
+        for skill in skills_required:
             if skill.strip() in user_skills:
                 match_count += 1
 
-                score = (match_count / len(skills_required)) * 100
+        if match_count > 0:
+            score = (match_count / len(skills_required)) * 100
 
             matched_jobs.append({
-          "title": title,
-          "score": round(score, 2),
-    "link": link
-})
+                "title": title,
+                "score": round(score, 2),
+                "link": link
+            })
+
+    matched_jobs = sorted(matched_jobs, key=lambda x: x["score"], reverse=True)
+
     return matched_jobs
 
 # ✅ ATS ROUTE
